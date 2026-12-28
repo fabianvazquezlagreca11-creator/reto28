@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<title>Reto 28 días</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reto 28">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0B1220;--card:#131c2e;--card2:#1b2740;--t0:#f1f5f9;--t1:#a3b1c6;--t2:#64748b;--ac:#14b8a6;--ac2:#0d9488;--am:#f59e0b;--ro:#f43f5e;--ok:#22c55e;--bd:#24324d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t0);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:24px;margin:0}h2{font-size:19px;margin:0 0 6px}h3{font-size:15px;margin:14px 0 6px;color:var(--t1);text-transform:uppercase;letter-spacing:.04em}
+p{line-height:1.5;margin:6px 0;color:var(--t1)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+.btn{display:block;width:100%;background:var(--ac);color:#04201c;font-weight:800;font-size:17px;padding:15px;border-radius:14px;margin:12px 0;text-align:center}
+.btn:active{background:var(--ac2)}
+.btn.sec{background:var(--card2);color:var(--t0);font-weight:700}
+.btn.danger{background:transparent;color:var(--ro);border:1.5px solid var(--ro)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.icb{background:var(--card2);width:40px;height:40px;border-radius:12px;font-size:18px}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),#5eead4);border-radius:99px}
+.stats{display:flex;gap:8px;margin:12px 0}
+.stat{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--t1)}
+.week{margin:16px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.week b{font-size:15px}.week span{font-size:12px;color:var(--t1)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{aspect-ratio:1/1.1;background:var(--card);border:1.5px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.day .n{font-size:15px;font-weight:800}.day .e{font-size:15px;line-height:1}
+.day.done{background:#0f3a35;border-color:var(--ac)}
+.day.done::after{content:"✓";position:absolute;top:2px;right:5px;font-size:11px;color:var(--ac);font-weight:900}
+.day.next{border-color:var(--am);box-shadow:0 0 0 2px #f59e0b44}
+.day.rest{opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--t1);margin-top:10px}
+.chip{display:inline-block;background:var(--card2);color:var(--t1);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;margin-right:6px}
+.item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.item:last-child{border:0}.item .tm{min-width:44px;font-weight:800;color:var(--ac);font-size:13px;padding-top:2px}
+.item b{display:block;font-size:15px}.item small{color:var(--t1);line-height:1.4;display:block}
+.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;background:var(--card2);border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px;color:var(--t1)}
+.seg button.on{background:var(--ac);color:#04201c}
+.warn{background:#3a2a07;border:1px solid #6b4d0f;color:#fde7b0;border-radius:14px;padding:12px;font-size:14px;line-height:1.45}
+input[type=number]{width:100%;background:var(--bg);border:1.5px solid var(--bd);color:var(--t0);border-radius:12px;padding:11px;font-size:16px;margin:4px 0 10px}
+label{font-size:13px;color:var(--t1);font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:4px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.cmp:last-child{border:0}.cmp .h{color:var(--t1);font-size:12px}.up{color:var(--ok);font-weight:800}
+/* reproductor */
+#player{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
+#player.open{display:flex}
+#player.rest{background:#0a1f3a}
+.pl-top{display:flex;justify-content:space-between;align-items:center;color:var(--t1);font-size:13px;font-weight:700}
+.pl-bar{height:6px;background:var(--card2);border-radius:99px;margin:10px 0;overflow:hidden}.pl-bar i{display:block;height:100%;background:var(--ac)}
+.pl-tag{text-align:center;color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+#player.rest .pl-tag{color:#60a5fa}
+.pl-name{text-align:center;font-size:25px;font-weight:800;margin:6px 8px 0}
+.ring{position:relative;width:200px;height:200px;margin:14px auto}
+.ring svg{transform:rotate(-90deg)}.ring .tm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:800}
+.pl-desc{text-align:center;color:var(--t1);line-height:1.5;font-size:15px;margin:0 6px;overflow:auto;flex:1}
+.pl-next{text-align:center;font-size:13px;color:var(--t2);margin:8px 0}
+.ctl{display:flex;gap:12px;justify-content:center;align-items:center}
+.ctl button{background:var(--card2);width:56px;height:56px;border-radius:50%;font-size:22px}
+.ctl .main{background:var(--ac);color:#04201c;width:76px;height:76px;font-size:30px}
+.fin{text-align:center;padding-top:30px}.fin .big{font-size:64px}
+.feel{display:flex;gap:10px;margin:14px 0}.feel button{flex:1;background:var(--card2);border-radius:14px;padding:14px 4px;font-size:30px;line-height:1.1}.feel button small{display:block;font-size:12px;color:var(--t1);margin-top:4px}
+.feel button.on{outline:2px solid var(--ac)}
+.yt{display:inline-block;margin-top:6px;color:#60a5fa;font-size:13px;font-weight:700;text-decoration:none}
+.yt-b{display:block;text-align:center;color:#60a5fa;font-weight:700;font-size:14px;text-decoration:none;margin:8px 0 4px;background:transparent}
+.macro{display:flex;gap:8px;margin:10px 0}.macro div{flex:1;background:var(--card2);border-radius:12px;padding:10px 6px;text-align:center}.macro b{display:block;font-size:20px}.macro span{font-size:11px;color:var(--t1)}
+.hab{display:flex;align-items:center;gap:12px;width:100%;background:var(--card2);border-radius:12px;padding:12px;margin:6px 0;text-align:left;font-size:15px}
+.hab i{width:24px;height:24px;border-radius:8px;border:2px solid var(--t2);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;color:#04201c;flex:none}
+.hab.on i{background:var(--ac);border-color:var(--ac)}
+.plato{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:150px;margin:10px 0}
+.plato div{border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;padding:6px;color:#04201c}
+select{width:100%;background:var(--bg);border:1.5px solid var(--bd);color:var(--t0);border-radius:12px;padding:11px;font-size:16px;margin:4px 0 10px}
+textarea{width:100%;min-height:90px;background:var(--bg);border:1.5px solid var(--bd);color:var(--t0);border-radius:12px;padding:10px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#e2e8f0;color:#0f172a;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:99;display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="player"></div>
+<div id="toast"></div>
+<script>
+/* ═══════════ PROGRAMA ═══════════
+   Todos los ejercicios son de bajo impacto (sin saltos). Cada patrón de movimiento tiene 4 variantes que van
+   de más fácil a más difícil; la semana (y el ajuste de dificultad del usuario) elige cuál toca. */
+var BANCO={
+  sentadilla:[
+    ['Sentadilla a la silla','Pies al ancho de los hombros. Siéntate despacio en una silla y levántate sin impulso, con las rodillas apuntando hacia los pies.'],
+    ['Sentadilla con pausa','Baja hasta donde te sientas cómodo, pausa 2 segundos abajo y sube empujando con los talones.'],
+    ['Sentadilla con pesa rusa (goblet)','Sujeta la pesa rusa al pecho con las dos manos (si no tienes, una mochila con peso o nada). Baja controlado y sube.'],
+    ['Sentadilla goblet lenta','Baja contando 4 segundos, pausa 1 y sube con firmeza. Con la pesa rusa de 5 kg si la tienes.']],
+  empuje:[
+    ['Flexiones de rodillas','Rodillas apoyadas, cuerpo recto desde las rodillas hasta la cabeza. Baja el pecho hacia el piso y empuja.'],
+    ['Flexiones de rodillas lentas','Baja contando 3 segundos y sube en 1. Codos a unos 45° del cuerpo.'],
+    ['Flexiones inclinadas','Manos sobre una mesa o sillón firme, pies en el piso y cuerpo en línea recta. Baja el pecho hasta el borde y empuja.'],
+    ['Flexiones inclinadas lentas','Igual, bajando en 3 segundos. Si te sobra, usa una superficie más baja.']],
+  puente:[
+    ['Puente de glúteos','Boca arriba, rodillas dobladas y pies apoyados. Sube la cadera apretando los glúteos y baja lento.'],
+    ['Puente con pausa','Sube la cadera, aprieta los glúteos y sostén 2 segundos arriba antes de bajar.'],
+    ['Puente con marcha','Arriba, levanta un pie y luego el otro sin que la cadera caiga ni se incline.'],
+    ['Puente a una pierna','Una pierna estirada, sube con la otra manteniendo la cadera nivelada. Cambia de pierna a la mitad del tiempo.',1]],
+  zancada:[
+    ['Zancada hacia atrás con apoyo','Una mano en la pared o en una silla. Paso largo atrás, baja la rodilla casi al piso y vuelve. Alterna las piernas.'],
+    ['Zancada hacia atrás','Sin apoyo. Paso atrás, baja la rodilla trasera casi al piso y empuja con el talón delantero. Alterna las piernas.'],
+    ['Zancada hacia atrás lenta','Baja contando 3 segundos, sin apoyo. Tronco erguido. Alterna las piernas.'],
+    ['Zancada hacia atrás con pesa rusa','Pesa rusa al pecho. Baja controlado y empuja con el talón delantero. Alterna las piernas.']],
+  bisagra:[
+    ['Bisagra de cadera (buenos días)','Manos cruzadas al pecho. Lleva la cadera atrás con la espalda recta y rodillas suaves; vuelve apretando los glúteos.'],
+    ['Bisagra de cadera con pausa','Igual, con 2 segundos de pausa abajo, sintiendo el estiramiento detrás de las piernas.'],
+    ['Peso muerto con pesa rusa','Pesa rusa entre los pies. Cadera atrás, espalda recta, agarra la pesa y sube apretando los glúteos.'],
+    ['Peso muerto con pesa rusa lento','Baja en 3 segundos y sube firme. Usa la de 5 kg si te resulta cómodo.']],
+  tiron:[
+    ['Superman alterno','Boca abajo, brazos estirados. Levanta un brazo y la pierna contraria, baja y cambia. Sin forzar el cuello.'],
+    ['Remo con banda','Sentado con las piernas estiradas y la banda en los pies (o una toalla atada a una puerta). Tira hacia el abdomen juntando los omóplatos.'],
+    ['Remo con banda lento','Tira en 1 segundo, aprieta 1 segundo y vuelve en 3.'],
+    ['Remo con banda a una mano','Un brazo a la vez, tronco firme sin girar. Cambia de brazo a la mitad del tiempo.',1]],
+  hombro:[
+    ['Elevaciones laterales sin peso','De pie, eleva los brazos a los lados hasta la altura de los hombros y baja lento.'],
+    ['Elevaciones laterales con tobilleras','Una tobillera de 2 kg en cada muñeca (o una botella en cada mano). Sube hasta los hombros y baja lento.'],
+    ['Press de hombro con pesa rusa','Pesa rusa de 2,5 kg en una mano a la altura del hombro. Empuja arriba sin arquear la espalda. Cambia de mano a la mitad.',1],
+    ['Press de hombro con pesa de 5 kg','Igual con la pesa rusa de 5 kg. Cambia de mano a la mitad del tiempo.',1]],
+  core1:[
+    ['Plancha de rodillas','Antebrazos y rodillas apoyados, cuerpo recto de rodillas a cabeza. Ombligo hacia adentro.'],
+    ['Dead bug','Boca arriba, brazos al techo y rodillas a 90°. Baja brazo y pierna contrarios sin despegar la espalda baja del piso. Alterna.'],
+    ['Plancha en antebrazos','Antebrazos y puntas de los pies, cuerpo en línea recta. Si pierdes la forma, apoya las rodillas.'],
+    ['Plancha con toque de hombro','En plancha alta (o de antebrazos), toca un hombro con la mano contraria sin balancear la cadera.']],
+  core2:[
+    ['Bird dog (perro y pájaro)','En cuatro apoyos, estira un brazo y la pierna contraria. Cadera nivelada. Alterna lados.'],
+    ['Bird dog con pausa','Igual, sosteniendo 3 segundos con brazo y pierna estirados.'],
+    ['Plancha lateral de rodillas','De lado, apoyado en el antebrazo y las rodillas. Sube la cadera en línea recta. Cambia de lado a la mitad.',1],
+    ['Plancha lateral','De lado sobre antebrazo y borde del pie. Cadera arriba. Cambia de lado a la mitad del tiempo.',1]],
+  talones:[
+    ['Elevación de talones con apoyo','Con una mano en la pared. Sube en puntas, pausa 1 segundo y baja lento.'],
+    ['Elevación de talones lenta','Sube en 1 segundo y baja en 3.'],
+    ['Talones a una pierna con apoyo','Una pierna a la vez, con apoyo ligero. Cambia de pierna a la mitad.',1],
+    ['Talones a una pierna','Sin apoyo, bajada lenta. Cambia de pierna a la mitad del tiempo.',1]]
+};
+var CARDIO=[
+  ['Marcha en el lugar','Levanta las rodillas a un ritmo ágil moviendo los brazos. Sin saltos.'],
+  ['Paso lateral con brazos','Un paso al costado y junta los pies, subiendo los brazos. Ritmo constante.'],
+  ['Rodillas altas sin salto','Sube las rodillas a la altura de la cadera alternando, con un pie siempre en el piso.'],
+  ['Talón al glúteo','Alterna llevando el talón hacia el glúteo, moviendo los brazos.'],
+  ['Boxeo de sombra','Piernas flexionadas, lanza golpes al frente alternando los brazos con ritmo.'],
+  ['Rodilla al codo cruzado','De pie, lleva la rodilla hacia el codo contrario alternando. Controlado.'],
+  ['Sentadilla con brazos arriba','Baja a una sentadilla corta y al subir eleva los brazos. Sin salto.']];
+var CALENT=[['Marcha en el lugar','Ritmo suave, brazos sueltos.'],['Círculos de brazos','Círculos amplios hacia adelante y atrás.'],['Rotación de cadera','Manos en la cadera, círculos amplios en ambos sentidos.'],['Sentadillas al aire lentas','Baja y sube despacio, preparando rodillas y caderas.']];
+var VUELTA=[['Respiración profunda','Inhala 4 segundos por la nariz y exhala 6 por la boca.'],['Estiramiento de isquios','Sentado, una pierna estirada, inclina el tronco desde la cadera. Mitad del tiempo para cada pierna.',1],['Estiramiento de cuádriceps','De pie con apoyo, talón al glúteo. Mitad del tiempo para cada pierna.',1],['Pecho en la puerta','Antebrazo en el marco de la puerta, avanza hasta sentir el pecho. Mitad del tiempo para cada lado.',1]];
+var MOVIL=[['Respiración diafragmática','Inhala 4 segundos, pausa 2, exhala 6. El abdomen sube al inhalar.'],['Gato–camello','En cuatro apoyos, redondea y arquea la espalda lento siguiendo la respiración.'],['Rotación torácica','De lado con las rodillas dobladas, abre el brazo de arriba siguiéndolo con la mirada. Mitad del tiempo para cada lado.',1],['Postura del niño','Sentado sobre los talones, estira los brazos al frente y relaja la espalda.'],['Zancada baja (flexor de cadera)','Una rodilla en el piso, empuja la cadera hacia adelante suavemente. Cambia de pierna a la mitad.',1],['Isquios sentado','Sentado con una pierna estirada, inclina el tronco desde la cadera. Cambia de pierna a la mitad.',1],['Cuádriceps de pie','Con apoyo, talón al glúteo, caderas al frente. Cambia de pierna a la mitad.',1],['Pecho en la puerta','Antebrazo en el marco de la puerta y avanza hasta sentir el pecho. Cambia de lado a la mitad.',1]];
+var SEMANAS=[
+  {nombre:'Base y técnica',rondas:2,trab:30,desc:30,rr:40,cam:20,cardio:35},
+  {nombre:'Ganando ritmo',rondas:3,trab:35,desc:25,rr:35,cam:25,cardio:40},
+  {nombre:'Más fuerza',rondas:3,trab:40,desc:20,rr:30,cam:30,cardio:40},
+  {nombre:'A tope',rondas:4,trab:40,desc:20,rr:30,cam:35,cardio:45}];
+var TIPOS={A:{e:'💪',n:'Fuerza A'},B:{e:'🦵',n:'Fuerza B'},C:{e:'🔥',n:'Fuerza C · circuito'},K:{e:'❤️',n:'Cardio suave + core'},W:{e:'🚶',n:'Caminata activa'},M:{e:'🧘',n:'Movilidad'},R:{e:'😴',n:'Descanso'},T:{e:'🏁',n:'Test final'}};
+var ORDEN=['A','K','B','M','C','W','R'];
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function tipoDia(d){return d===28?'T':ORDEN[(d-1)%7];}
+function semanaDe(d){return Math.ceil(d/7);}
+function dificultad(){return clamp(parseInt(S.ajuste)||0,-1,1);}
+function variante(clave,d){var v=clamp(semanaDe(d)-1+dificultad(),0,3);var x=BANCO[clave][v];return {nombre:x[0],desc:x[1],lados:!!x[2]};}
+function mk(par,secs){return{nombre:par[0],desc:par[1],lados:!!par[2],secs:secs};}
+
+/* Devuelve {tipo,titulo,resumen,bloques:[{titulo,rondas,items:[{nombre,desc,secs,lados}],descanso,rr}]} */
+function armarDia(d){
+  var t=tipoDia(d),sem=SEMANAS[semanaDe(d)-1],aj=dificultad();
+  var trab=sem.trab+5*aj,desc=sem.desc-5*aj,rr=sem.rr;
+  function circ(titulo,claves,rondas){return{titulo:titulo,rondas:rondas||sem.rondas,descanso:desc,rr:rr,items:claves.map(function(c){var v=variante(c,d);v.secs=trab;return v;})};}
+  var cal={titulo:'Calentamiento',rondas:1,descanso:5,rr:0,items:CALENT.map(function(x){return mk(x,30);})};
+  var vue={titulo:'Vuelta a la calma',rondas:1,descanso:5,rr:0,items:VUELTA.map(function(x){return mk(x,30);})};
+  var bl=[],res='';
+  if(t==='A'||t==='T'){bl=[cal,circ('Circuito de fuerza',['sentadilla','empuje','puente','tiron','core1']),vue];res='Piernas, pecho, espalda y core.';}
+  if(t==='B'){bl=[cal,circ('Circuito de fuerza',['zancada','bisagra','hombro','tiron','core2','talones']),vue];res='Piernas, glúteos, hombros y core.';}
+  if(t==='C'){bl=[cal,{titulo:'Circuito completo',rondas:sem.rondas,descanso:Math.max(10,desc-5),rr:rr,items:['sentadilla','empuje','zancada','tiron','puente','core1'].map(function(c){var v=variante(c,d);v.secs=trab;return v;})},vue];res='Todo el cuerpo, con menos descanso.';}
+  if(t==='K'){
+    var m=[0,1,2,3,4,5,6].slice(d%3).concat([0,1,2,3,4,5,6].slice(0,d%3)).slice(0,5);
+    bl=[cal,{titulo:'Cardio de bajo impacto',rondas:sem.rondas,descanso:20,rr:rr,items:m.map(function(i){return mk(CARDIO[i],sem.cardio+5*aj);})},
+      {titulo:'Core',rondas:2,descanso:20,rr:25,items:[variante('core2',d),variante('core1',d)].map(function(v){v.secs=trab;return v;})},vue];res='Sube las pulsaciones sin saltos y trabaja el abdomen.';}
+  if(t==='M'){bl=[{titulo:'Movilidad y respiración',rondas:1,descanso:5,rr:0,items:MOVIL.map(function(x){return mk(x,45);})}];res='Suelta el cuerpo y recupera.';}
+  if(t==='W'){var min=sem.cam+5*aj;bl=[{titulo:'Caminata',rondas:1,descanso:0,rr:0,items:[{nombre:'Caminata rápida ('+min+' min)',desc:'Sal a caminar a paso ágil: debes poder hablar, pero no cantar. '+(semanaDe(d)>=3?'Cada 5 minutos, 1 minuto más rápido. ':'')+'Si llueve, marcha en el lugar. Postura erguida y brazos sueltos.',secs:min*60,lados:false}]}];res='Cardio de bajo impacto a tu ritmo.';}
+  if(t==='R'){bl=[];res='Hoy el cuerpo se recupera y crece.';}
+  var seg=0;bl.forEach(function(b){seg+=b.rondas*b.items.reduce(function(a,i){return a+i.secs+b.descanso;},0)+(b.rondas-1)*b.rr;});
+  var tn=TIPOS[t];
+  return{d:d,tipo:t,emoji:tn.e,titulo:tn.n,resumen:res,bloques:bl,mins:Math.round(seg/60/5)*5||0,minsExacto:Math.round(seg/60),tieneTest:d===1||d===28};
+}
+/* Pasos para el reproductor (trabajo y descanso) */
+function pasos(dia){
+  var P=[];
+  dia.bloques.forEach(function(b){
+    for(var r=1;r<=b.rondas;r++){
+      b.items.forEach(function(it,i){
+        var etq=b.titulo+(b.rondas>1?' · ronda '+r+'/'+b.rondas:'');
+        P.push({k:'w',tag:etq,nombre:it.nombre,desc:it.desc,secs:it.secs,lados:it.lados,pos:(i+1)+'/'+b.items.length});
+        var ult=(i===b.items.length-1),ultR=ult&&r===b.rondas;
+        if(!ultR){
+          var sig=ult?b.items[0].nombre:b.items[i+1].nombre;
+          var s=ult?b.rr:b.descanso;
+          if(s>0)P.push({k:'r',tag:ult?'Descanso de ronda':'Descanso',nombre:'Descansa',desc:'Respira hondo y toma agua si lo necesitas.',secs:s,sig:sig});
+        }
+      });
+    }
+  });
+  return P;
+}
+
+/* ═══════════ ESTADO ═══════════ */
+var LS='reto28_v1';
+var HABITOS=['💧 Tomé unos 2 litros de agua','🥚 Incluí proteína en cada comida','🥦 Comí verduras en almuerzo y cena','🚫 Sin bebidas azucaradas ni alcohol','😴 Dormí 7 horas o más'];
+var S=cargar();
+function cargar(){var d={};try{d=JSON.parse(localStorage.getItem(LS)||'{}');}catch(e){d={};}
+  var o={start:typeof d.start==='string'?d.start.slice(0,10):null,done:{},tests:{ini:null,fin:null},ajuste:clamp(parseInt(d.ajuste)||0,-1,1),sonido:d.sonido!==false,vib:d.vib!==false,aviso:!!d.aviso,nutri:null,habitos:{},pesos:[]};
+  Object.keys(d.done||{}).forEach(function(k){var n=parseInt(k);if(n>=1&&n<=28){var v=d.done[k]||{};o.done[n]={f:String(v.f||'').slice(0,10),feel:clamp(parseInt(v.feel)||0,0,3),min:clamp(parseInt(v.min)||0,0,600)};}});
+  ['ini','fin'].forEach(function(k){var t=(d.tests||{})[k];if(t&&typeof t==='object'){o.tests[k]={flex:num(t.flex),sent:num(t.sent),plank:num(t.plank),peso:num(t.peso),cintura:num(t.cintura)};}});
+  var n=d.nutri;if(n&&typeof n==='object'){o.nutri={sexo:n.sexo==='m'?'m':'h',edad:num(n.edad),altura:num(n.altura),peso:num(n.peso),act:[1.2,1.375,1.55].indexOf(parseFloat(n.act))>=0?parseFloat(n.act):1.375};}
+  Object.keys(d.habitos||{}).slice(-60).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(d.habitos[k]))o.habitos[k]=HABITOS.map(function(_,i){return!!d.habitos[k][i];});});
+  (Array.isArray(d.pesos)?d.pesos:[]).slice(-120).forEach(function(x){if(x&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.f))&&num(x.kg)!=null&&x.kg>0)o.pesos.push({f:String(x.f),kg:num(x.kg)});});
+  return o;}
+function num(v){var n=parseFloat(v);return isFinite(n)&&n>=0?Math.min(n,100000):null;}
+function guardar(){localStorage.setItem(LS,JSON.stringify(S));}
+function hoyKey(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function $(id){return document.getElementById(id);}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display='none';},2600);}
+function hechos(){return Object.keys(S.done).length;}
+function siguiente(){for(var d=1;d<=28;d++)if(!S.done[d])return d;return null;}
+function racha(){var mx=0;for(var d=1;d<=28;d++)if(S.done[d])mx=d;var n=0;for(var k=mx;k>=1&&S.done[k];k--)n++;return n;}
+function minutosTotal(){return Object.keys(S.done).reduce(function(a,k){return a+(S.done[k].min||0);},0);}
+
+/* ═══════════ PANTALLAS ═══════════ */
+var vista={n:'home',d:null};
+function ir(n,d){vista={n:n,d:d||null};render();window.scrollTo(0,0);}
+function render(){
+  var f={home:rHome,dia:rDia,ajustes:rAjustes,bienvenida:rBienvenida,progreso:rProgreso,nutri:rNutri}[vista.n];
+  $('app').innerHTML=f();
+}
+function rBienvenida(){
+  return'<div style="text-align:center;padding-top:24px"><div style="font-size:60px">⚡</div><h1>Reto 28 días</h1><p>Calistenia en casa, sin material. Cada día tiene su rutina y cada semana sube un escalón.</p></div>'+
+  '<div class="card"><h2>Cómo funciona</h2>'+
+  '<p>• Un calendario de 28 días: entrenas, caminas, haces movilidad y descansas.</p>'+
+  '<p>• Sesiones de <b>15 a 30 minutos</b>, guiadas con cronómetro.</p>'+
+  '<p>• Todo es de <b>bajo impacto</b>: sin saltos, cuidando rodillas y articulaciones.</p>'+
+  '<p>• Cada ejercicio tiene versiones más fáciles y más difíciles. Tú ajustas el nivel cuando quieras.</p>'+
+  '<p>• Opcional: una banda elástica, una pesa rusa y tobilleras. Si no tienes, hay alternativas.</p></div>'+
+  '<div class="warn">⚠️ Antes de empezar, consulta con tu médico si tienes alguna condición de salud. Si sientes dolor (no cansancio), mareo o falta de aire, detente. Esta app no reemplaza el consejo profesional.</div>'+
+  '<button class="btn" onclick="empezar()">Empezar el reto</button>';
+}
+window.empezar=function(){S.start=hoyKey();S.aviso=true;guardar();ir('home');};
+var ICONO_SEM=['🌱','⚡','💪','🔥'];
+function rHome(){
+  var h=hechos(),pct=Math.round(h/28*100),sig=siguiente();
+  var s='<div class="top"><div><h1>Reto 28 días</h1><p style="margin:2px 0 0">'+(h===28?'¡Reto completado! 🎉':(h===0?'Empieza hoy tu primer día':'Día '+h+' de 28 completado'))+'</p></div>'+
+    '<div style="display:flex;gap:8px"><button class="icb" aria-label="Nutrición" onclick="ir(\'nutri\')">🥗</button><button class="icb" aria-label="Progreso" onclick="ir(\'progreso\')">📈</button><button class="icb" aria-label="Ajustes" onclick="ir(\'ajustes\')">⚙️</button></div></div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="stats"><div class="stat"><b>'+h+'/28</b><span>Días</span></div><div class="stat"><b>'+racha()+'</b><span>Racha</span></div><div class="stat"><b>'+minutosTotal()+'</b><span>Minutos</span></div></div>';
+  if(sig){var dia=armarDia(sig);s+='<button class="btn" onclick="ir(\'dia\','+sig+')">'+dia.emoji+' Siguiente: día '+sig+' · '+dia.titulo+'</button>';}
+  for(var w=0;w<4;w++){
+    s+='<div class="week"><b>'+ICONO_SEM[w]+' Semana '+(w+1)+' · '+SEMANAS[w].nombre+'</b></div><div class="grid">';
+    for(var i=1;i<=7;i++){var d=w*7+i,t=tipoDia(d);
+      s+='<button class="day'+(S.done[d]?' done':'')+(d===sig?' next':'')+(t==='R'?' rest':'')+'" aria-label="Día '+d+' '+TIPOS[t].n+(S.done[d]?' hecho':'')+'" onclick="ir(\'dia\','+d+')"><span class="n">'+d+'</span><span class="e">'+TIPOS[t].e+'</span></button>';}
+    s+='</div>';}
+  s+='<div class="legend"><span>💪🦵🔥 Fuerza</span><span>❤️ Cardio</span><span>🚶 Caminata</span><span>🧘 Movilidad</span><span>😴 Descanso</span><span>🏁 Test final</span></div>';
+  return s;
+}
+function ytUrl(n){return'https://www.youtube.com/results?search_query='+encodeURIComponent('cómo hacer '+n+' técnica ejercicio');}
+function ytLink(n){return'<a class="yt" href="'+ytUrl(n)+'" target="_blank" rel="noopener noreferrer">▶ Ver cómo se hace</a>';}
+function resumenBloques(dia){
+  return dia.bloques.map(function(b){
+    var enc='<h3>'+esc(b.titulo)+(b.rondas>1?' · '+b.rondas+' rondas':'')+'</h3>';
+    return enc+b.items.map(function(it){
+      var tm=it.secs>=120?Math.round(it.secs/60)+' min':it.secs+' s';
+      return'<div class="item"><span class="tm">'+tm+'</span><div><b>'+esc(it.nombre)+'</b><small>'+esc(it.desc)+'</small>'+ytLink(it.nombre)+'</div></div>';}).join('');
+  }).join('');
+}
+function rDia(){
+  var d=vista.d,dia=armarDia(d),hecho=S.done[d];
+  var s='<div class="top"><button class="icb" aria-label="Volver" onclick="ir(\'home\')">←</button><span class="chip">Semana '+semanaDe(d)+' · '+SEMANAS[semanaDe(d)-1].nombre+'</span></div>'+
+    '<h1 style="margin-top:14px">'+dia.emoji+' Día '+d+'</h1><h2 style="color:var(--ac)">'+dia.titulo+'</h2><p>'+dia.resumen+'</p>';
+  if(dia.bloques.length)s+='<p><span class="chip">⏱ ~'+dia.minsExacto+' min</span>'+(hecho?'<span class="chip" style="color:var(--ok)">✓ Hecho</span>':'')+'</p>';
+  if(dia.tieneTest)s+=cardTest(d===1?'ini':'fin');
+  if(dia.tipo!=='R'){
+    s+='<h3>Hoy me siento…</h3><div class="seg">'+[[-1,'😮‍💨 Más fácil'],[0,'🙂 Normal'],[1,'💥 Más difícil']].map(function(x){return'<button class="'+(dificultad()===x[0]?'on':'')+'" onclick="setAjuste('+x[0]+')">'+x[1]+'</button>';}).join('')+'</div>';
+    s+='<div class="card" style="padding:4px 14px">'+resumenBloques(dia)+'</div>';
+    s+='<button class="btn" onclick="iniciar('+d+')">'+(hecho?'Repetir sesión':'▶ Empezar')+'</button>';
+    if(!hecho)s+='<button class="btn sec" onclick="marcarManual('+d+')">Ya la hice por mi cuenta</button>';
+  }else{
+    s+='<div class="card"><h2>Consejos para hoy</h2><p>😴 Duerme 7–8 horas: ahí es donde el músculo se recupera.</p><p>💧 Toma agua durante el día.</p><p>🚶 Si quieres, camina un rato suave. Sin exigirte.</p><p>🥚 Come proteína en cada comida (huevos, legumbres, pollo, pescado, lácteos).</p></div>';
+    s+='<button class="btn" onclick="marcarManual('+d+')">'+(hecho?'Descanso registrado ✓':'Marcar descanso como hecho')+'</button>';
+  }
+  return s;
+}
+window.setAjuste=function(v){S.ajuste=v;guardar();render();};
+function cardTest(k){
+  var t=S.tests[k]||{},ini=S.tests.ini,fin=S.tests.fin;
+  var titulo=k==='ini'?'📝 Test inicial':'🏁 Test final';
+  var h='<div class="card"><h2>'+titulo+'</h2><p>'+(k==='ini'?'Antes de entrenar, mide dónde estás hoy. Con buena técnica y sin dolor. Al final del reto repites el test y ves cuánto mejoraste.':'Repite el test del día 1 en las mismas condiciones y compara.')+'</p>'+
+  '<div class="row2"><div><label>Flexiones de rodillas (máx.)</label><input id="t-flex" type="number" min="0" inputmode="numeric" value="'+(t.flex!=null?t.flex:'')+'"></div>'+
+  '<div><label>Sentadillas en 60 s</label><input id="t-sent" type="number" min="0" inputmode="numeric" value="'+(t.sent!=null?t.sent:'')+'"></div>'+
+  '<div><label>Plancha de rodillas (seg)</label><input id="t-plank" type="number" min="0" inputmode="numeric" value="'+(t.plank!=null?t.plank:'')+'"></div>'+
+  '<div><label>Peso (kg, opcional)</label><input id="t-peso" type="number" min="0" step="0.1" inputmode="decimal" value="'+(t.peso!=null?t.peso:'')+'"></div></div>'+
+  '<label>Cintura (cm, opcional)</label><input id="t-cint" type="number" min="0" step="0.5" inputmode="decimal" value="'+(t.cintura!=null?t.cintura:'')+'">'+
+  '<button class="btn sec" onclick="guardarTest(\''+k+'\')">Guardar test</button>';
+  if(k==='fin'&&ini&&fin)h+=comparacion();
+  return h+'</div>';
+}
+function comparacion(){
+  var a=S.tests.ini,b=S.tests.fin;
+  function fila(n,x,y,uni,masEsMejor){var m='';if(x!=null&&y!=null){var df=Math.round((y-x)*10)/10;var bien=masEsMejor?df>0:df<0;m=(df===0?'=':(df>0?'+':'')+df+uni);return'<div class="cmp"><span>'+n+'</span><span>'+x+uni+'</span><span class="'+(bien?'up':'')+'">'+y+uni+' <small>('+m+')</small></span></div>';}return'';}
+  return'<div style="margin-top:8px"><div class="cmp"><span class="h">Prueba</span><span class="h">Día 1</span><span class="h">Día 28</span></div>'+
+    fila('Flexiones',a.flex,b.flex,'',true)+fila('Sentadillas 60 s',a.sent,b.sent,'',true)+fila('Plancha',a.plank,b.plank,' s',true)+fila('Peso',a.peso,b.peso,' kg',false)+fila('Cintura',a.cintura,b.cintura,' cm',false)+'</div>';
+}
+window.guardarTest=function(k){
+  S.tests[k]={flex:num($('t-flex').value),sent:num($('t-sent').value),plank:num($('t-plank').value),peso:num($('t-peso').value),cintura:num($('t-cint').value)};
+  guardar();toast('Test guardado ✓');render();
+};
+function rProgreso(){
+  var s='<div class="top"><button class="icb" aria-label="Volver" onclick="ir(\'home\')">←</button><h2 style="margin:0">Mi progreso</h2><span style="width:40px"></span></div>';
+  s+='<div class="stats"><div class="stat"><b>'+hechos()+'</b><span>Días hechos</span></div><div class="stat"><b>'+racha()+'</b><span>Racha</span></div><div class="stat"><b>'+minutosTotal()+'</b><span>Minutos</span></div></div>';
+  if(S.tests.ini&&S.tests.fin)s+='<div class="card"><h2>Día 1 vs día 28</h2>'+comparacion()+'</div>';
+  else s+='<div class="card"><h2>Tus pruebas</h2><p>Haz el test inicial en el día 1 y el final en el día 28 para ver tu mejora.</p>'+(S.tests.ini?'<p>Día 1: '+['flex','sent','plank'].map(function(k,i){var v=S.tests.ini[k];return v!=null?[ 'flexiones','sentadillas','s de plancha'][i]+': '+v:'';}).filter(Boolean).join(' · ')+'</p>':'')+'</div>';
+  var sensaciones={1:'😅 Duro',2:'🙂 Bien',3:'😎 Fácil'};
+  var ls=Object.keys(S.done).map(Number).sort(function(a,b){return b-a;}).slice(0,10);
+  s+='<div class="card"><h2>Últimos días</h2>'+(ls.length?ls.map(function(d){var v=S.done[d];return'<div class="item"><span class="tm">Día '+d+'</span><div><b>'+TIPOS[tipoDia(d)].e+' '+TIPOS[tipoDia(d)].n+'</b><small>'+(v.min?v.min+' min · ':'')+(sensaciones[v.feel]||'')+'</small></div></div>';}).join(''):'<p>Todavía no completaste ningún día.</p>')+'</div>';
+  return s;
+}
+function rAjustes(){
+  return'<div class="top"><button class="icb" aria-label="Volver" onclick="ir(\'home\')">←</button><h2 style="margin:0">Ajustes</h2><span style="width:40px"></span></div>'+
+  '<div class="card"><h2>Dificultad</h2><p>Cambia la versión de los ejercicios y los tiempos de trabajo y descanso.</p><div class="seg">'+[[-1,'Más fácil'],[0,'Normal'],[1,'Más difícil']].map(function(x){return'<button class="'+(dificultad()===x[0]?'on':'')+'" onclick="setAjuste('+x[0]+')">'+x[1]+'</button>';}).join('')+'</div></div>'+
+  '<div class="card"><h2>Avisos</h2><div class="seg"><button class="'+(S.sonido?'on':'')+'" onclick="toggle(\'sonido\')">🔔 Sonido: '+(S.sonido?'sí':'no')+'</button><button class="'+(S.vib?'on':'')+'" onclick="toggle(\'vib\')">📳 Vibración: '+(S.vib?'sí':'no')+'</button></div></div>'+
+  '<div class="card"><h2>Material opcional</h2><p>El reto se puede hacer sin nada. Si tienes banda elástica, pesa rusa (2,5 y 5 kg) o tobilleras (2 kg), algunas variantes las aprovechan. Sin ellos, usa una mochila con libros, botellas de agua o una toalla.</p></div>'+
+  '<div class="card"><h2>Respaldo de tus datos</h2><p>Guarda tu avance como texto (por ejemplo en Notas o enviándotelo) y pégalo para recuperarlo en otro teléfono o si reinstalas.</p><button class="btn sec" onclick="exportar()">Generar respaldo</button><textarea id="resp" placeholder="Aquí aparece tu respaldo. Para restaurar, pega aquí el texto y toca Restaurar."></textarea><button class="btn sec" onclick="importar()">Restaurar desde el texto</button></div>'+
+  '<div class="card"><h2>Reiniciar</h2><p>Borra todo el avance y vuelve a empezar desde el día 1.</p><button class="btn danger" onclick="reiniciar()">Reiniciar el reto</button></div>';
+}
+window.exportar=function(){var t=$('resp');t.value='RETO28:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));t.select();try{navigator.clipboard.writeText(t.value);toast('Copiado: pégalo donde quieras');}catch(e){toast('Selecciona y copia el texto');}};
+window.importar=function(){var v=$('resp').value.trim();if(v.indexOf('RETO28:')!==0){toast('No parece un respaldo válido');return;}
+  try{var d=JSON.parse(decodeURIComponent(escape(atob(v.slice(7).replace(/[^A-Za-z0-9+\/=]/g,'')))));
+    if(!confirm('¿Reemplazar tu avance actual por el del respaldo?'))return;localStorage.setItem(LS,JSON.stringify(d));S=cargar();guardar();ir('home');toast('Respaldo restaurado ✓');}catch(e){toast('El respaldo está dañado');}};
+window.toggle=function(k){S[k]=!S[k];guardar();render();};
+window.reiniciar=function(){if(confirm('¿Borrar todo tu avance y empezar de nuevo?')){var aj=S.ajuste;S=cargar();S.done={};S.tests={ini:null,fin:null};S.habitos={};S.pesos=[];S.start=hoyKey();S.ajuste=aj;guardar();ir('home');toast('Reto reiniciado');}};
+window.marcarManual=function(d){
+  if(S.done[d]){toast('Ya estaba marcado');return;}
+  S.done[d]={f:hoyKey(),feel:0,min:0};guardar();toast('Día '+d+' marcado ✓');ir('home');
+};
+
+/* ═══════════ NUTRICIÓN (meta: bajar de peso) ═══════════ */
+var ENFOQUE=[
+  ['Bebidas y desayuno','Cambia jugos, gaseosas y bebidas azucaradas por agua, soda o mate/té sin azúcar. Haz un desayuno con proteína (huevos, yogur natural, queso fresco) para llegar con menos hambre al almuerzo.'],
+  ['Proteína y verduras','Pon una fuente de proteína en cada comida y verduras en almuerzo y cena. La proteína sacia y ayuda a conservar el músculo mientras bajas de peso.'],
+  ['Porciones y ritmo','Usa el plato: mitad verduras, un cuarto proteína, un cuarto carbohidrato. Come despacio, sin pantallas, y para cuando estés satisfecho, no lleno. Reduce ultraprocesados y snacks.'],
+  ['Planificar para sostener','Deja armado el menú de la semana y la lista de compras. Piensa de antemano qué harás en fines de semana y reuniones. El objetivo es un hábito que puedas mantener después del reto.']];
+function calcNutri(n){
+  if(!n||n.edad==null||n.altura==null||n.peso==null)return{err:'Completa edad, altura y peso para calcular.'};
+  if(n.edad<18)return{err:'Esta guía es para adultos. Si eres menor de 18 años, consulta con un pediatra o nutricionista.'};
+  if(n.edad>75||n.altura<120||n.altura>230||n.peso<35||n.peso>300)return{err:'Estos datos están fuera del rango que esta guía puede calcular. Consulta con un profesional.'};
+  var h=n.altura/100,imc=n.peso/(h*h);
+  if(imc<18.5)return{err:'Con tu IMC (' +imc.toFixed(1)+') no corresponde un plan para bajar de peso. Consulta con un profesional.'};
+  var bmr=10*n.peso+6.25*n.altura-5*n.edad+(n.sexo==='h'?5:-161),tdee=bmr*n.act;
+  var piso=n.sexo==='h'?1500:1200,deficit=Math.min(500,tdee*0.2),kcal=Math.max(piso,Math.round((tdee-deficit)/10)*10);
+  var ibw=25*h*h,ref=n.peso>ibw?ibw+0.25*(n.peso-ibw):n.peso;
+  return{imc:imc,tdee:Math.round(tdee/10)*10,kcal:kcal,prot:Math.round(1.6*ref),agua:clamp(Math.round(n.peso*0.03*2)/2,2,3),piso:kcal===piso&&(tdee-deficit)<piso};
+}
+function selAct(v){return[[1.2,'Poca actividad (trabajo sentado, sin entrenar)'],[1.375,'Ligera (entrenas 1–3 días por semana)'],[1.55,'Moderada (entrenas 4–5 días por semana)']].map(function(x){return'<option value="'+x[0]+'"'+(v===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('');}
+function sparkline(){
+  var a=S.pesos.slice(-12);if(a.length<2)return'';
+  var mn=Math.min.apply(0,a.map(function(x){return x.kg;})),mx=Math.max.apply(0,a.map(function(x){return x.kg;})),r=(mx-mn)||1;
+  var pts=a.map(function(x,i){return Math.round(i/(a.length-1)*280+10)+','+Math.round(60-(x.kg-mn)/r*50);}).join(' ');
+  return'<svg viewBox="0 0 300 70" width="100%" height="70" role="img" aria-label="Evolución del peso"><polyline points="'+pts+'" fill="none" stroke="#14b8a6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function rNutri(){
+  var n=S.nutri||{sexo:'h',edad:null,altura:null,peso:null,act:1.375},c=S.nutri?calcNutri(S.nutri):null;
+  var sem=semanaDe(siguiente()||28),en=ENFOQUE[sem-1],hk=hoyKey(),hb=S.habitos[hk]||HABITOS.map(function(){return false;});
+  var s='<div class="top"><button class="icb" aria-label="Volver" onclick="ir(\'home\')">←</button><h2 style="margin:0">🥗 Nutrición</h2><span style="width:40px"></span></div>';
+  s+='<div class="card"><h2>Mi plan de calorías</h2><p>Un cálculo orientativo para bajar de peso de forma gradual.</p>'+
+    '<label>Sexo</label><select id="n-sexo"><option value="h"'+(n.sexo==='h'?' selected':'')+'>Hombre</option><option value="m"'+(n.sexo==='m'?' selected':'')+'>Mujer</option></select>'+
+    '<div class="row2"><div><label>Edad</label><input id="n-edad" type="number" min="0" inputmode="numeric" value="'+(n.edad!=null?n.edad:'')+'"></div><div><label>Altura (cm)</label><input id="n-alt" type="number" min="0" inputmode="numeric" value="'+(n.altura!=null?n.altura:'')+'"></div></div>'+
+    '<label>Peso actual (kg)</label><input id="n-peso" type="number" min="0" step="0.1" inputmode="decimal" value="'+(n.peso!=null?n.peso:'')+'">'+
+    '<label>Nivel de actividad</label><select id="n-act">'+selAct(n.act)+'</select>'+
+    '<button class="btn" onclick="calcular()">Calcular</button>';
+  if(c&&c.err)s+='<div class="warn">'+esc(c.err)+'</div>';
+  else if(c){
+    s+='<div class="macro"><div><b>'+c.kcal+'</b><span>kcal por día</span></div><div><b>~'+c.prot+' g</b><span>proteína por día</span></div><div><b>'+c.agua+' L</b><span>agua por día</span></div></div>'+
+    '<p>Tu gasto estimado es de unas <b>'+c.tdee+' kcal</b> al día. El objetivo es comer un poco menos que eso (déficit moderado) para bajar entre 0,25 y 0,75 kg por semana, o sea unos 1–3 kg en el reto. Más rápido no es mejor: se pierde músculo y cuesta sostenerlo.</p>'+
+    (c.piso?'<p>Ajusté la cifra al mínimo seguro. No bajes de ahí sin supervisión profesional.</p>':'')+'<p>IMC actual: '+c.imc.toFixed(1)+'.</p>';
+  }
+  s+='</div>';
+  s+='<div class="card"><h2>Enfoque de la semana '+sem+'</h2><p><b>'+en[0]+'.</b> '+en[1]+'</p></div>';
+  s+='<div class="card"><h2>Mis hábitos de hoy ('+hb.filter(Boolean).length+'/'+HABITOS.length+')</h2>'+HABITOS.map(function(h,i){return'<button class="hab'+(hb[i]?' on':'')+'" onclick="habito('+i+')"><i>'+(hb[i]?'✓':'')+'</i><span>'+h+'</span></button>';}).join('')+'</div>';
+  s+='<div class="card"><h2>Mi peso</h2><p>Pésate una vez por semana, siempre en las mismas condiciones (por la mañana, en ayunas). El peso sube y baja de un día a otro: mira la tendencia, no el día.</p>'+
+    '<div class="row2"><input id="n-kg" type="number" min="0" step="0.1" inputmode="decimal" placeholder="kg"><button class="btn sec" style="margin:4px 0 10px" onclick="regPeso()">Registrar hoy</button></div>'+sparkline()+
+    (S.pesos.length?S.pesos.slice(-6).reverse().map(function(x){var d=Math.round((x.kg-S.pesos[0].kg)*10)/10;return'<div class="cmp" style="grid-template-columns:1fr 1fr 1fr"><span>'+esc(x.f)+'</span><span>'+x.kg+' kg</span><span class="'+(d<0?'up':'')+'">'+(d>0?'+':'')+d+' kg</span></div>';}).join(''):'<p>Aún no registraste tu peso.</p>')+'</div>';
+  s+='<div class="card"><h2>Cómo armar el plato</h2><div class="plato"><div style="grid-row:1/3;background:#4ade80">½ Verduras y ensalada</div><div style="background:#fbbf24">¼ Proteína</div><div style="background:#fdba74">¼ Carbohidrato</div></div>'+
+    '<p>Proteína: pollo, pescado, huevos, carne magra, legumbres, queso fresco, yogur natural. Carbohidrato: arroz o fideos integrales, papa o boniato, pan integral, avena. Suma 1 cucharada de aceite de oliva y fruta como postre.</p></div>';
+  s+='<div class="card"><h2>Ejemplo de un día</h2><p><small>Orientativo: ajusta las porciones a tus calorías.</small></p>'+
+    [['Desayuno','Avena con leche descremada y una banana + 2 huevos revueltos.'],['Almuerzo','Ensalada grande + 120 g de pollo o pescado a la plancha + media taza de arroz integral.'],['Merienda','Yogur natural con una fruta y un puñado chico (15 g) de frutos secos.'],['Cena','Tortilla de 2 huevos con verduras + ensalada + 1 papa o boniato mediano. O lentejas con verduras.']]
+    .map(function(x){return'<div class="item"><span class="tm" style="min-width:78px">'+x[0]+'</span><div><small style="color:var(--t0)">'+x[1]+'</small></div></div>';}).join('')+'</div>';
+  s+='<div class="card"><h2>Reglas simples</h2><p>• Come despacio y sin pantallas. La saciedad tarda unos 20 minutos.</p><p>• Compra lo que sí quieres comer: lo que no está en casa, no se come a las 11 de la noche.</p><p>• Si un día te pasas, vuelve a tu plan en la siguiente comida. No esperes al lunes.</p><p>• El alcohol aporta muchas calorías y frena la recuperación. Redúcelo.</p><p>• Entrenar y dormir bien ayudan a controlar el hambre.</p></div>';
+  s+='<div class="warn">Esta guía es general y no reemplaza a un nutricionista ni a tu médico. Consúltalos antes de empezar si tienes diabetes, hipertensión, enfermedad renal o cardíaca, o si tomas medicación, estás embarazada o amamantando, o has tenido trastornos de la conducta alimentaria.</div>';
+  return s;
+}
+window.calcular=function(){
+  S.nutri={sexo:$('n-sexo').value==='m'?'m':'h',edad:num($('n-edad').value),altura:num($('n-alt').value),peso:num($('n-peso').value),act:parseFloat($('n-act').value)||1.375};
+  guardar();render();
+};
+window.habito=function(i){var k=hoyKey(),a=S.habitos[k]||HABITOS.map(function(){return false;});a[i]=!a[i];S.habitos[k]=a;guardar();render();};
+window.regPeso=function(){
+  var kg=num($('n-kg').value);if(!kg||kg<30||kg>300){toast('Escribe un peso válido');return;}
+  var k=hoyKey();S.pesos=S.pesos.filter(function(x){return x.f!==k;});S.pesos.push({f:k,kg:kg});S.pesos.sort(function(a,b){return a.f<b.f?-1:1;});guardar();toast('Peso registrado ✓');render();
+};
+
+/* ═══════════ REPRODUCTOR ═══════════ */
+var P=null;
+function bip(f,ms){if(!S.sonido)return;try{var c=bip.c||(bip.c=new (window.AudioContext||window.webkitAudioContext)());if(c.state==='suspended')c.resume();var o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+ms/1000);o.start();o.stop(c.currentTime+ms/1000);}catch(e){}}
+function vibra(ms){if(S.vib&&navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}}
+function pantalla(on){try{if(window.AndroidBridge&&AndroidBridge.keepScreenOn)AndroidBridge.keepScreenOn(on);}catch(e){}
+  try{if(on&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){pantalla.l=l;}).catch(function(){});}else if(!on&&pantalla.l){pantalla.l.release();pantalla.l=null;}}catch(e){}}
+window.iniciar=function(d){
+  var dia=armarDia(d);P={d:d,dia:dia,pasos:pasos(dia),i:0,fin:0,rest:0,pausa:false,ini:Date.now(),aviso:false,mitad:false,tick:null};
+  bip(0,1);pantalla(true);$('player').classList.add('open');entrar();
+  P.tick=setInterval(tick,250);
+};
+function entrar(){var p=P.pasos[P.i];P.rest=p.secs*1000;P.fin=Date.now()+P.rest;P.mitad=false;P.ult3=-1;
+  $('player').className='open'+(p.k==='r'?' rest':'');pintar();bip(p.k==='w'?880:520,220);vibra(p.k==='w'?200:80);}
+function tick(){
+  if(!P||P.pausa)return;
+  var left=Math.max(0,P.fin-Date.now()),p=P.pasos[P.i],sec=Math.ceil(left/1000);
+  if(p.lados&&!P.mitad&&left<=p.secs*500){P.mitad=true;bip(660,300);vibra(300);toast('¡Cambia de lado!');}
+  if(sec<=3&&sec>0&&P.ult3!==sec){P.ult3=sec;bip(700,90);}
+  var t=$('pl-t');if(t){t.textContent=fmt(sec);}
+  var c=$('pl-c');if(c){c.setAttribute('stroke-dashoffset',String(565*(1-left/(p.secs*1000))));}
+  if(left<=0)sig();
+}
+function fmt(s){return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s);}
+function sig(){if(P.i>=P.pasos.length-1){terminar();return;}P.i++;entrar();}
+function pintar(){
+  var p=P.pasos[P.i],n=P.pasos.length,pct=Math.round(P.i/n*100),sec=Math.ceil(P.rest/1000);
+  var sigp=P.pasos.slice(P.i+1).find(function(x){return x.k==='w';});
+  $('player').innerHTML='<div class="pl-top"><button class="icb" aria-label="Salir" onclick="salirSesion()">✕</button><span>Día '+P.d+' · paso '+(P.i+1)+'/'+n+'</span><span style="width:40px"></span></div>'+
+   '<div class="pl-bar"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="pl-tag">'+esc(p.tag)+'</div><div class="pl-name">'+esc(p.nombre)+'</div>'+
+   '<div class="ring"><svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="#24324d" stroke-width="12"/><circle id="pl-c" cx="100" cy="100" r="90" fill="none" stroke="'+(p.k==='w'?'#14b8a6':'#60a5fa')+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="565" stroke-dashoffset="0"/></svg><div class="tm" id="pl-t">'+fmt(sec)+'</div></div>'+
+   '<div class="pl-desc">'+esc(p.desc)+(p.lados?'<br><b>Cambia de lado a la mitad del tiempo.</b>':'')+'</div>'+
+   (p.k==='w'?'<a class="yt-b" href="'+ytUrl(p.nombre)+'" target="_blank" rel="noopener noreferrer" onclick="pausaVideo()">▶ Ver cómo se hace (YouTube)</a>':'')+
+   '<div class="pl-next">'+(p.k==='r'&&p.sig?'Sigue: '+esc(p.sig):(sigp?'Después: '+esc(sigp.nombre):'Último ejercicio 💪'))+'</div>'+
+   '<div class="ctl"><button aria-label="Anterior" onclick="anterior()">⏮</button><button class="main" id="pl-pp" aria-label="Pausa" onclick="pausar()">'+(P.pausa?'▶':'⏸')+'</button><button aria-label="Saltar" onclick="saltar()">⏭</button></div>';
+}
+window.pausar=function(){if(P.pausa){P.fin=Date.now()+P.rest;P.pausa=false;}else{P.rest=Math.max(0,P.fin-Date.now());P.pausa=true;}$('pl-pp').textContent=P.pausa?'▶':'⏸';};
+window.saltar=function(){if(P.i>=P.pasos.length-1){terminar();return;}P.i++;P.pausa=false;entrar();};
+window.anterior=function(){if(P.i>0){P.i--;}P.pausa=false;entrar();};
+window.pausaVideo=function(){if(P&&!P.pausa)pausar();};
+window.salirSesion=function(){if(confirm('¿Salir de la sesión? No se marcará como hecha.'))cerrarReproductor();};
+function cerrarReproductor(){if(P&&P.tick)clearInterval(P.tick);P=null;pantalla(false);$('player').className='';$('player').innerHTML='';}
+function terminar(){
+  clearInterval(P.tick);pantalla(false);var d=P.d,min=Math.max(1,Math.round((Date.now()-P.ini)/60000));bip(880,200);setTimeout(function(){bip(1100,300);},250);vibra([200,100,200]);
+  $('player').className='open';P.tick=null;P.minFin=min;
+  $('player').innerHTML='<div class="fin"><div class="big">🎉</div><h1>¡Día '+d+' completado!</h1><p>'+min+' minutos de trabajo. Lo hiciste.</p>'+
+   '<h3>¿Cómo te sentiste?</h3><div class="feel">'+[[1,'😅','Duro'],[2,'🙂','Bien'],[3,'😎','Fácil']].map(function(x){return'<button onclick="sentir('+x[0]+')" id="f'+x[0]+'">'+x[1]+'<small>'+x[2]+'</small></button>';}).join('')+'</div>'+
+   '<p id="fin-sug"></p><button class="btn" onclick="cerrarFin()">Guardar y volver</button></div>';
+  P.feel=0;
+}
+window.sentir=function(v){P.feel=v;[1,2,3].forEach(function(i){$('f'+i).classList.toggle('on',i===v);});
+  $('fin-sug').textContent=v===1&&dificultad()>-1?'Si te resultó muy duro, puedes bajar el nivel en "Hoy me siento…".':(v===3&&dificultad()<1?'Si te quedó fácil, prueba "Más difícil" mañana.':'');};
+window.cerrarFin=function(){var d=P.d;S.done[d]={f:hoyKey(),feel:P.feel||0,min:P.minFin};guardar();cerrarReproductor();ir('home');
+  if(d===28)toast('¡Reto completo! No olvides el test final 🏁');else toast('Día '+d+' hecho ✓');};
+window.__back=function(){
+  if(P){salirSesion();return true;}
+  if(vista.n!=='home'&&vista.n!=='bienvenida'){ir('home');return true;}
+  return false;
+};
+/* ═══════════ INICIO ═══════════ */
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+vista.n=S.start?'home':'bienvenida';render();
+</script>
+</body>
+</html>
